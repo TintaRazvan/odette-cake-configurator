@@ -2,6 +2,30 @@
 
 Source of [odette-confiserie.ro](https://www.odette-confiserie.ro): a React app built with React Router 7 (framework mode) on Vite, styled with Tailwind, reading its catalogue from Supabase and hosted on Vercel.
 
+## Configuratorul de tort 3D
+
+Clientul își construiește tortul în 3D, vede prețul pe loc și îl comandă online, pe `/configurator-tort`.
+
+![Configuratorul de tort](docs/screenshots/configurator.jpg)
+
+| Decoruri: drip, fructe, macarons | Formă de inimă, cremă texturată |
+| :---: | :---: |
+| ![Tort cu drip, fructe și macarons](docs/screenshots/decoruri.jpg) | ![Tort în formă de inimă cu cireșe](docs/screenshots/inima.jpg) |
+| **Trei niveluri, caramel drip** | **Poză comestibilă (vedere de sus)** |
+| ![Tort etajat cu caramel](docs/screenshots/etajat.jpg) | ![Tort cu poză comestibilă](docs/screenshots/poza-comestibila.jpg) |
+
+### Ce poate face
+
+- **Formă și mărime:** rotund, dreptunghiular sau inimă; mic, mediu sau mare.
+- **Niveluri:** 1–3 (cele etajate doar rotunde, prin cerere de ofertă).
+- **Arome:** torturile din catalog vândute la kg, cu secțiune prin interior.
+- **Aspect:** stilul și culoarea cremei, decoruri, poză comestibilă.
+- **Comandă:** preț calculat pe loc, rezumat printabil, plată cu cardul. Totalul este recalculat pe server.
+
+<p align="center"><img src="docs/screenshots/rezumat.jpg" alt="Rezumatul tortului" width="420"></p>
+
+Detalii tehnice și configurare: [`docs/configurator-tort.md`](docs/configurator-tort.md).
+
 ## How pages are built
 
 Every page is **prerendered at build time** into static HTML (`react-router.config.js` lists the paths), so search engines and link previews see the full content without running JavaScript. Route modules live in `src/routes/` (`src/routes.js` maps them to URLs); each has a `meta` export for its `<head>` tags and, where the page shows catalogue data, a `loader` that fetches it from Supabase during the build. In the browser the app hydrates and refreshes that data, so edits in Supabase show immediately; the prerendered HTML updates on the next deploy. If Supabase can't be reached during a build, the build fails and the previous deployment stays live.
@@ -46,7 +70,3 @@ Supabase SQL that has been applied by hand lives in `supabase/sql/` (for example
 The business's details (address, phone, opening hours, delivery fees, company data, map links) live in `src/data/siteConfig.js`; the footer, contact page, homepage and the structured data for search engines read them from there. Holidays and special hours are rows in the Supabase table `special_days` (`supabase/sql/2026-10-05_special_days_and_fixes.sql`); the live "Deschis acum / Închis · deschide …" status (`src/lib/openingHours.js`, tested in `src/test/opening-hours.test.js`) is worked out in the browser in Romanian time, never at build time.
 
 The contact form posts to the Supabase Edge Function `supabase/functions/submit-enquiry` (spam checks, phone number required, saves to `contact_submissions`, emails the shop through Resend with the phone and a WhatsApp link; every email subject starts with `[Comanda Site]`). It is deployed by pasting `index.ts` into Supabase → Edge Functions → `submit-enquiry` (or `npx supabase functions deploy submit-enquiry`); its secret `RESEND_API_KEY` is set under Edge Functions → Secrets. Tests: `src/test/submit-enquiry.test.js`.
-
-## Cake configurator
-
-The 3D cake builder at `/configurator-tort` (online orders, card payments, edible photo) and how to set it up: [`docs/configurator-tort.md`](docs/configurator-tort.md) (in Romanian).
